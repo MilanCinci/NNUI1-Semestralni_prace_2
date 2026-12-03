@@ -1,0 +1,369 @@
+﻿<Window x:Class="NNUI1_Semestralni_prace_2.HlavniOknoView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:NNUI1_Semestralni_prace_2"
+        mc:Ignorable="d"
+        xmlns:views="clr-namespace:NNUI1_Semestralni_prace_2.Views"
+        Title="Větrání učebny" 
+        Width="1080" 
+        Height="630"
+        MinWidth="870" MinHeight="575" 
+        WindowStartupLocation="CenterScreen"
+        Language="cs-CZ"
+        FontFamily="Segoe UI" 
+        FontSize="13"
+        Foreground="{StaticResource TextHlavni}" 
+        Background="{StaticResource PozadiStranky}"
+        UseLayoutRounding="True" 
+        SnapsToDevicePixels="True" 
+        WindowStyle="ThreeDBorderWindow"
+        Icon="pack://application:,,,/Images/Vetrani.ico">
+    <Window.Resources>
+        <DataTemplate x:Key="SablonaVstupu">
+            <Border Style="{StaticResource Karta}" Margin="0,0,0,10">
+                <StackPanel>
+                    <DockPanel LastChildFill="True">
+                        <Border DockPanel.Dock="Right" 
+                                Background="{StaticResource SvetleZvyrazneni}"
+                                CornerRadius="6" 
+                                Padding="8,3" 
+                                Margin="5,0,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Hodnota, StringFormat={}{0:0}}" 
+                                           FontSize="15"
+                                           FontWeight="SemiBold" 
+                                           Foreground="{StaticResource Zvyrazneni}" />
+                                <TextBlock Text="{Binding Promenna.Jednotka}" 
+                                           Margin="3,0,0,0"
+                                           VerticalAlignment="Center" 
+                                           Foreground="{StaticResource Zvyrazneni}" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="{Binding Promenna.Nazev}" 
+                                   FontSize="15"
+                                   FontWeight="SemiBold" 
+                                   VerticalAlignment="Center" />
+                    </DockPanel>
+                    <Slider Style="{StaticResource ModernSliderStyle}"
+                            Minimum="{Binding Promenna.Minimum}" 
+                            Maximum="{Binding Promenna.Maximum}"
+                            Value="{Binding Hodnota, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            AutomationProperties.Name="{Binding Promenna.Nazev}"
+                            TickFrequency="{Binding Krok}" 
+                            SmallChange="{Binding Krok}" 
+                            LargeChange="{Binding VelkyKrok}"
+                            IsSnapToTickEnabled="True" 
+                            IsMoveToPointEnabled="True"
+                            Margin="0,6,0,1" />
+                    <views:GrafPrislusnosti DataGrafu="{Binding DataGrafu}" 
+                                            Height="88"
+                                            AutomationProperties.Name="Vstupní funkce příslušnosti" />
+                    <ItemsControl ItemsSource="{Binding Prislusnosti}" 
+                                  Margin="0,0,0,1">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" 
+                                            ToolTip="Stupeň příslušnosti μ">
+                                    <Ellipse Style="{StaticResource BarvaTerminu}" />
+                                    <TextBlock Text="{Binding Nazev}" 
+                                               FontSize="11" />
+                                    <TextBlock Text="{Binding Stupen, StringFormat={}{0:0.00}}"
+                                               FontSize="11" 
+                                               FontWeight="SemiBold" 
+                                               Margin="4,0,0,0" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Vrchní sekce -->
+        <Border Grid.Row="0" 
+                Background="{StaticResource PozadiZahlavi}" 
+                Padding="24,14">
+            <DockPanel>
+                <Border DockPanel.Dock="Left" 
+                        Width="43" Height="43" 
+                        CornerRadius="9"
+                        Background="#2B5144" 
+                        Margin="0,0,13,0">
+                    <Path Stroke="#BDEBD7" 
+                          StrokeThickness="2" 
+                          StrokeStartLineCap="Round" 
+                          StrokeEndLineCap="Round"
+                          Width="25"
+                          Height="23" 
+                          Stretch="Uniform"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          Data="M 2,7 H 15 C 21,7 21,1 16,1 M 1,12 H 21 C 27,12 27,6 23,6 M 4,17 H 15 C 21,17 21,23 16,23" />
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Větrání učebny" FontSize="25" FontWeight="SemiBold" Foreground="#FFFFFF" />
+                    <TextBlock Text="Doporučený výkon ventilátoru podle podmínek v učebně" Foreground="#C6DFD3" Margin="0,2,0,0" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Ovládací panel -->
+        <Border Grid.Row="1" 
+                Style="{StaticResource Karta}"
+                Margin="20,14,20,0" 
+                Padding="16,9,16,11">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.2*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="1.32*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Výběr režimu -->
+                <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                    <Label Style="{StaticResource PopisekNastaveni}" 
+                           Content="_Režim" 
+                           Target="{Binding ElementName=VyberRezimu}" />
+                    <ComboBox x:Name="VyberRezimu" 
+                              Style="{StaticResource VyberNastaveni}"
+                              ItemsSource="{Binding Rezimy}" 
+                              SelectedValue="{Binding Rezim, Mode=TwoWay}" />
+                </StackPanel>
+
+                <!-- Výběr způsobu inference -->
+                <StackPanel Grid.Column="1" 
+                            Margin="0,0,14,0">
+                    <Label Style="{StaticResource PopisekNastaveni}" 
+                           Content="_Inference" 
+                           Target="{Binding ElementName=VyberInference}" />
+                    <ComboBox x:Name="VyberInference" 
+                              Style="{StaticResource VyberNastaveni}" 
+                              ItemsSource="{Binding MetodyInference}"
+                              ToolTip="Mamdani ořízne výstupní funkci. Larsen ji vynásobí aktivací pravidla."
+                              SelectedValue="{Binding Inference, Mode=TwoWay}" />
+                </StackPanel>
+
+                <!-- Výběr spojky A -->
+                <StackPanel Grid.Column="2" 
+                            Margin="0,0,14,0">
+                    <Label Style="{StaticResource PopisekNastaveni}" 
+                           Content="Operátor _AND" 
+                           Target="{Binding ElementName=VyberSpojkyA}" />
+                    <ComboBox x:Name="VyberSpojkyA" 
+                              Style="{StaticResource VyberNastaveni}" 
+                              ItemsSource="{Binding OperatoryA}"
+                              SelectedValue="{Binding SpojkaA, Mode=TwoWay}" />
+                </StackPanel>
+
+                <!-- Výběr metody defuzzifikace -->
+                <StackPanel Grid.Column="3">
+                    <Label Style="{StaticResource PopisekNastaveni}" 
+                           Content="_Defuzzifikace" 
+                           Target="{Binding ElementName=VyberDefuzzifikace}" />
+                    <ComboBox x:Name="VyberDefuzzifikace" 
+                              Style="{StaticResource VyberNastaveni}" 
+                              ItemsSource="{Binding MetodyDefuzzifikace}"
+                              SelectedValue="{Binding Defuzzifikace, Mode=TwoWay}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" 
+                      HorizontalScrollBarVisibility="Disabled"
+                      Focusable="False">
+            <ScrollViewer.Resources>
+                <Style TargetType="ScrollBar" BasedOn="{StaticResource ModernScrollBarStyle}"/>
+            </ScrollViewer.Resources>
+            <Grid Margin="20,13,20,13">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.03*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="1.55*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Sekce vstupů -->
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Vstupy" 
+                               Style="{StaticResource NadpisSekce}" 
+                               Margin="1,0,0,8" />
+
+                    <!-- Ovládání koncentrace CO2 -->
+                    <ContentControl Content="{Binding KoncentraceCO2}" 
+                                    ContentTemplate="{StaticResource SablonaVstupu}" />
+
+                    <!-- Ovládání teploty -->
+                    <ContentControl Content="{Binding Teplota}" 
+                                    ContentTemplate="{StaticResource SablonaVstupu}" />
+
+                    <!-- Ovládání počtu osob -->
+                    <ContentControl Content="{Binding PocetOsob}" 
+                                    ContentTemplate="{StaticResource SablonaVstupu}"
+                                    Visibility="{Binding JeRozsirenyRezim, Converter={StaticResource ViditelnostPodleHodnoty}}" />
+                </StackPanel>
+
+                <!-- Sekce výstupu množiny -->
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Výstup" 
+                               Style="{StaticResource NadpisSekce}" 
+                               Margin="1,0,0,8" />
+                    <Border Style="{StaticResource Karta}" 
+                            Padding="16,13,16,11">
+
+                        <!-- Graf výkonu ventilátoru -->
+                        <StackPanel>
+                            <DockPanel>
+                                <Border DockPanel.Dock="Right" 
+                                        Background="{StaticResource SvetleZvyrazneni}" 
+                                        Padding="11,4"
+                                        CornerRadius="7" 
+                                        Margin="10,0,0,0">
+                                    <StackPanel Orientation="Horizontal" 
+                                                VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding VykonVentilatoruVProcentech, StringFormat={}{0:0.00}}"
+                                                   Foreground="{StaticResource Zvyrazneni}" 
+                                                   FontSize="25" 
+                                                   FontWeight="SemiBold" />
+                                        <TextBlock Text="%" 
+                                                   Foreground="{StaticResource Zvyrazneni}" 
+                                                   FontWeight="SemiBold"
+                                                   VerticalAlignment="Center" 
+                                                   Margin="5,5,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Agregovaná výstupní množina" 
+                                               FontSize="16" 
+                                               FontWeight="SemiBold"
+                                               TextWrapping="Wrap" />
+                                    <TextBlock Text="Výkon ventilátoru v procentech" 
+                                               Foreground="{StaticResource TextVedlejsi}" />
+                                </StackPanel>
+                            </DockPanel>
+                            <views:GrafPrislusnosti DataGrafu="{Binding DataVystupnihoGrafu}" 
+                                                    Height="204" 
+                                                    Margin="0,6,0,1"
+                                                   AutomationProperties.Name="Agregovaný výstup a hodnota po defuzzifikaci" />
+                            <WrapPanel Margin="1,2,0,1">
+                                <StackPanel Orientation="Horizontal" 
+                                            Margin="0,0,12,2">
+                                    <Rectangle Width="11" 
+                                               Height="3" 
+                                               Fill="{StaticResource Zvyrazneni}" 
+                                               Margin="0,0,5,0" />
+                                    <TextBlock Text="Agregace (maximum)" 
+                                               FontSize="11" 
+                                               FontWeight="SemiBold" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" 
+                                            Margin="0,0,12,2">
+                                    <Line X1="0" 
+                                          X2="12" 
+                                          Stroke="{StaticResource TextHlavni}" 
+                                          StrokeThickness="1.5" 
+                                          StrokeDashArray="2 2"
+                                          VerticalAlignment="Center" 
+                                          Margin="0,0,5,0" />
+                                    <TextBlock Text="Defuzzifikace" 
+                                               FontSize="11" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" 
+                                            Margin="0,0,12,2">
+                                    <Ellipse Width="7" 
+                                             Height="7" 
+                                             Fill="{StaticResource PrvniTermin}" 
+                                             Margin="0,0,5,0" />
+                                    <TextBlock Text="Slabý" 
+                                               FontSize="11" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" 
+                                            Margin="0,0,12,2">
+                                    <Ellipse Width="7" 
+                                             Height="7" 
+                                             Fill="{StaticResource DruhyTermin}" 
+                                             Margin="0,0,5,0" />
+                                    <TextBlock Text="Střední" 
+                                               FontSize="11" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" 
+                                            Margin="0,0,0,2">
+                                    <Ellipse Width="7" 
+                                             Height="7" 
+                                             Fill="{StaticResource TretiTermin}" 
+                                             Margin="0,0,5,0" />
+                                    <TextBlock Text="Silný" 
+                                               FontSize="11" />
+                                </StackPanel>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Seznam aktivních pravidel -->
+                    <Border Style="{StaticResource Karta}" 
+                            Margin="0,12,0,0">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,8">
+                                <TextBlock DockPanel.Dock="Right" 
+                                           Text="{Binding PocetPravidel}" 
+                                           FontSize="12"
+                                           Foreground="{StaticResource TextVedlejsi}" 
+                                           VerticalAlignment="Center" />
+                                <TextBlock Text="Aktivní pravidla" 
+                                           Style="{StaticResource NadpisSekce}" />
+                            </DockPanel>
+                            <ItemsControl ItemsSource="{Binding Pravidla}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{StaticResource BarvaOhraniceni}" 
+                                                BorderThickness="0,1,0,0" 
+                                                Padding="0,7">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="34" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" 
+                                                           Text="{Binding Oznaceni}" 
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{StaticResource TextVedlejsi}" />
+                                                <StackPanel Grid.Column="1" 
+                                                            Margin="0,0,9,0">
+                                                    <TextBlock Text="{Binding Podminka}" 
+                                                               TextWrapping="Wrap" />
+                                                    <TextBlock Text="{Binding Zaver}" 
+                                                               FontWeight="SemiBold" 
+                                                               TextWrapping="Wrap" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="2" 
+                                                           Text="{Binding MiraAktivace, StringFormat=α {0:0.000}}"
+                                                           ToolTip="Míra aktivace pravidla" 
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{StaticResource Zvyrazneni}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</Window>
